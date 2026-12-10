@@ -7,8 +7,8 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private float speed = 5f;
     [SerializeField] private float backwardSpeedMultiplier = 0.6f;
-    [Tooltip("Tiempo en segundos para girar hacia la dirección de movimiento")]
-    [SerializeField] private float rotationSmoothTime = 0.1f;
+    [Tooltip("Tiempo en segundos para alinearse con la dirección de la cámara")]
+    [SerializeField] private float rotationSmoothTime = 0.05f;
 
     [Header("Salto")]
     [SerializeField] private float jumpHeight = 1.5f;
@@ -42,20 +42,8 @@ public class PlayerMovement : MonoBehaviour
 
         Vector3 moveDir = (forward * z + right * x).normalized;
 
-        Vector3 facingDir = moveDir;
-        if (z < 0f)
-            facingDir = (forward * -z + right * -x).normalized;
-
-        bool onlyBackward = z < 0f && Mathf.Approximately(x, 0f);
-        if (onlyBackward)
-            facingDir = forward;
-
-        if (moveDir.sqrMagnitude > 0.01f)
-        {
-            float targetAngle = Mathf.Atan2(facingDir.x, facingDir.z) * Mathf.Rad2Deg;
-            float angle = Mathf.SmoothDampAngle(transform.eulerAngles.y, targetAngle, ref rotationVelocity, rotationSmoothTime);
-            transform.rotation = Quaternion.Euler(0f, angle, 0f);
-        }
+        float targetAngle = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+        float angle = Mathf.SmoothDampAngle(transform.eulerAngles.y, targetAngle, ref rotationVelocity, rotationSmoothTime);
 
         if (controller.isGrounded && verticalVelocity < 0f)
             verticalVelocity = -2f;

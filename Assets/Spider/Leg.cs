@@ -14,6 +14,10 @@ public class Leg : MonoBehaviour
     public float raycastLenght;
     public float raycastHeight;
     public float sphereRadius;
+    
+    public Vector3 spherePosition;
+
+    public Vector3 sphereNormal;
 
 
     public LayerMask walkSurface;
@@ -32,7 +36,6 @@ public class Leg : MonoBehaviour
     // For debug
     public bool drawSpheres = false;
 
-    private Vector3 spherePosition;
 
     void Update()
     {
@@ -47,6 +50,7 @@ public class Leg : MonoBehaviour
             idealRotation = Quaternion.FromToRotation(target.up, hit.normal) * target.rotation;
 
             spherePosition = rayOrigin + Vector3.down * hit.distance;
+            sphereNormal = hit.normal;
         }
         else
         {

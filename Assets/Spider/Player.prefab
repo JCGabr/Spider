@@ -166,6 +166,8 @@ MonoBehaviour:
   - {fileID: 617637700100766920}
   - {fileID: 6430877928691799574}
   body: {fileID: 7285671093297559245}
+  heading: {fileID: 5471911457684427728}
+  bodyRotationSpeed: 2
   stepRange: 1
   stepDuration: 0.2
   stepHeight: 1.5

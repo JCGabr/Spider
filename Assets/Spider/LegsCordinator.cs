@@ -7,6 +7,9 @@ public class LegsCordinator : MonoBehaviour
     [SerializeField] Transform[] targetsB;
 
     [SerializeField] Transform body;
+    [SerializeField] Transform heading;
+    [SerializeField] float bodyRotationSpeed = 2.0f;
+    
     [SerializeField] float stepRange = 1.0f;
     [SerializeField] float stepDuration = 0.2f;
     [SerializeField] float stepHeight = 2f;
@@ -73,6 +76,8 @@ public class LegsCordinator : MonoBehaviour
 
     private void Update()
     {
+
+
         Leg[] legs;
         Leg[] change;
 
@@ -87,6 +92,19 @@ public class LegsCordinator : MonoBehaviour
             change = legsA;
         }
 
+        Coordination(legs, change);
+        Vector3 normal = GetNormalAvg(legs.Concat(change).ToArray());
+
+        Vector3 fwd = Vector3.ProjectOnPlane(heading.forward, normal);
+        if (fwd.sqrMagnitude < 0.001f)
+            fwd = Vector3.ProjectOnPlane(body.forward, normal);
+
+        Quaternion targetRotation = Quaternion.LookRotation(fwd, normal);
+        body.rotation = Quaternion.Slerp(body.rotation, targetRotation, bodyRotationSpeed * Time.deltaTime);
+    }
+
+    private void Coordination(Leg[] legs, Leg[] change)
+    {
         for (int i = 0; i < legs.Length; i++)
         {
             if (legs[i].isStepping) return;
@@ -112,4 +130,22 @@ public class LegsCordinator : MonoBehaviour
             change[i].canStep = true;
     }
 
+    private Vector3 GetNormalAvg(Leg[] legs)
+    {
+        Vector3 normalSum = Vector3.zero;
+
+        for (int i = 0; i < legs.Length; i++)
+        {
+            normalSum += legs[i].sphereNormal;
+            Debug.DrawRay(
+                legs[i].target.position,
+                legs[i].sphereNormal * 2f,
+                Color.green
+            );
+        }
+
+        Vector3 averageNormal = (normalSum / legs.Length).normalized;
+
+        return averageNormal;
+    }
 }
