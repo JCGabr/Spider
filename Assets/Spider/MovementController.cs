@@ -42,9 +42,6 @@ public class PlayerMovement : MonoBehaviour
 
         Vector3 moveDir = (forward * z + right * x).normalized;
 
-        float targetAngle = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
-        float angle = Mathf.SmoothDampAngle(transform.eulerAngles.y, targetAngle, ref rotationVelocity, rotationSmoothTime);
-
         if (controller.isGrounded && verticalVelocity < 0f)
             verticalVelocity = -2f;
 
